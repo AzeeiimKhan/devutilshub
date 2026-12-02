@@ -22,6 +22,7 @@ npm run test:e2e
 npm run test:e2e -- tests/e2e/json-formatter.spec.ts
 npm run test:e2e:ui
 npm run test:e2e:report
+npm run test:e2e:analytics
 ```
 
 `test:e2e` builds the application, then Playwright starts `next start` on
@@ -43,6 +44,12 @@ the HTML report is in `playwright-report/`. Open a trace with
 installations are excluded from Git, Prettier, and ESLint.
 
 ## Coverage and maintenance
+
+Stage 1 adds rendered canonical/social metadata, sitemap, robots and social-image
+checks to the regular suite. Its strict external-request guard is unchanged.
+The separate analytics command builds with synthetic IDs, mocks the exact Google
+endpoints, checks consent and payload privacy, and restores the original build.
+See [SEO_ANALYTICS.md](SEO_ANALYTICS.md) for setup requirements and report paths.
 
 Homepage tests cover the featured tools, search, category targets, popular tool
 list and FAQ already present on `main`. Navigation checks verify each link's

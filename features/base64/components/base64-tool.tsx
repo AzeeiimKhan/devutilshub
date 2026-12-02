@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import { useMemo, useRef, useState } from "react";
 import {
@@ -74,6 +75,7 @@ export function Base64Tool({ tool }: { tool: ToolMetadata }) {
   const outputStats = useMemo(() => textStats(output), [output]);
 
   function runTransform(nextMode: Base64Mode = mode) {
+    trackToolAction("base64", nextMode);
     setMode(nextMode);
     const result = transformBase64(input, nextMode);
 

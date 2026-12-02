@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import { useMemo, useRef, useState } from "react";
 import {
@@ -353,6 +354,7 @@ export function JsonCompareTool({ tool }: { tool: ToolMetadata }) {
   }
 
   function runComparison() {
+    trackToolAction("json-compare", "compare");
     setResult(compareJson(inputA, inputB));
     setNotice("");
   }

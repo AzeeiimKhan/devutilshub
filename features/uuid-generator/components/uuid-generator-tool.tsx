@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import { useState } from "react";
 import {
@@ -83,6 +84,7 @@ export function UuidGeneratorTool() {
   const [status, setStatus] = useState<Status>(null);
 
   function generate() {
+    trackToolAction("uuid-generator", "generate");
     const result = generateUuids(quantity);
 
     if (!result.ok) {

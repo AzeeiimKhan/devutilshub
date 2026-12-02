@@ -50,6 +50,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests against the production build
         run: npm run test:e2e:built
+      - name: Mocked analytics consent and privacy tests
+        run: npm run test:e2e:analytics
       - name: Upload browser report and failure diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

@@ -60,6 +60,12 @@ with JSON results and failure screenshots/traces in `test-results/`.
 
 ## Privacy and sharing
 
+SEO metadata, production-origin configuration, optional Search Console verification,
+and consent-gated GA4 setup are documented in [SEO_ANALYTICS.md](SEO_ANALYTICS.md).
+Analytics is disabled unless a valid measurement ID is configured and the visitor
+explicitly grants consent. Tool input and output are excluded from application
+analytics events. No advertising code is included.
+
 JSON processing runs synchronously in the browser. The Share action copies the
 clean tool URL only; it deliberately excludes JSON state so sensitive or large
 payloads are not placed in browser history. URL state sharing can be added later
