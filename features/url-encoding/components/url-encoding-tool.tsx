@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import { useMemo, useRef, useState } from "react";
 import {
@@ -77,6 +78,7 @@ export function UrlEncodingTool({ tool }: { tool: ToolMetadata }) {
   const outputStats = useMemo(() => textStats(output), [output]);
 
   function runTransform(nextMode: UrlEncodingMode = mode) {
+    trackToolAction("url-encode-decode", nextMode);
     setMode(nextMode);
     const result = transformUrlComponent(input, nextMode);
 

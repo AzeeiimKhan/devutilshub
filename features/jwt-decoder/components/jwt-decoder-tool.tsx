@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import { useMemo, useRef, useState } from "react";
 import {
@@ -290,6 +291,7 @@ export function JwtDecoderTool({ tool }: { tool: ToolMetadata }) {
   const characters = useMemo(() => input.length, [input]);
 
   function runDecode() {
+    trackToolAction("jwt-decoder", "decode");
     const result = decodeJwt(input);
 
     if (!result.ok) {

@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
@@ -172,6 +173,7 @@ export function JsonValidatorTool({ tool }: { tool: ToolMetadata }) {
   const stats = useMemo(() => textStats(input), [input]);
 
   function runValidation() {
+    trackToolAction("json-validator", "validate");
     setResult(validateJson(input));
     setCopyMessage("");
   }

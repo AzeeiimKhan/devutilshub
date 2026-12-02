@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -163,6 +164,7 @@ export function TimestampConverterTool() {
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   function convert() {
+    trackToolAction("timestamp-converter", "convert");
     const conversion =
       mode === "timestamp-to-date"
         ? timestampToDate(timestampInput, unit)

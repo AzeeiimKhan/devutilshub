@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 
 import "@fontsource-variable/ibm-plex-sans";
 import "@fontsource/space-mono/400.css";
@@ -8,10 +9,19 @@ import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteConfig } from "@/metadata/site";
+import { isNonProductionDeployment } from "@/metadata/seo";
+import { Analytics } from "@/components/analytics/analytics";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  robots: isNonProductionDeployment()
+    ? { index: false, follow: false }
+    : undefined,
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+  },
   title: {
     default: `${siteConfig.name} — Privacy-first developer tools`,
     template: `%s — ${siteConfig.name}`,
@@ -71,6 +81,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <Footer />
+            <Suspense fallback={null}>
+              <Analytics enabled={!isNonProductionDeployment()} />
+            </Suspense>
           </div>
         </ThemeProvider>
       </body>

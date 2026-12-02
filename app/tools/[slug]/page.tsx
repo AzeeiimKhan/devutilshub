@@ -17,6 +17,8 @@ import {
 } from "@/features/tool-engine/components/tool-content-sections";
 import { ToolPageShell } from "@/features/tool-engine/components/tool-page-shell";
 import { getToolBySlug, tools } from "@/tools/registry";
+import { pageMetadata } from "@/metadata/seo";
+import { siteConfig } from "@/metadata/site";
 
 type ToolPageProps = {
   params: Promise<{ slug: string }>;
@@ -41,18 +43,11 @@ export async function generateMetadata({
     };
   }
 
-  return {
-    title: tool.seoTitle ?? tool.title,
-    description: tool.description,
-    alternates: {
-      canonical: `/tools/${tool.slug}`,
-    },
-    openGraph: {
-      title: `${tool.seoTitle ?? tool.title} — DevUtilsHub`,
-      description: tool.description,
-      type: "website",
-    },
-  };
+  return pageMetadata(
+    `${tool.seoTitle ?? tool.title} — ${siteConfig.name}`,
+    tool.description,
+    `/tools/${tool.slug}`,
+  );
 }
 
 export default async function ToolPage({ params }: ToolPageProps) {

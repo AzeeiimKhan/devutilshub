@@ -28,6 +28,7 @@ import {
   type JsonErrorDetails,
 } from "@/features/json-formatter/lib/json-processing";
 import { cn } from "@/lib/utils";
+import { trackToolAction } from "@/lib/analytics";
 import type { ToolExample, ToolMetadata } from "@/types/tool";
 
 type Status = {
@@ -101,6 +102,7 @@ export function JsonFormatterTool({ tool }: { tool: ToolMetadata }) {
   const outputStats = useMemo(() => textStats(output), [output]);
 
   function runTransform(mode: "format" | "minify") {
+    trackToolAction("json-formatter", mode);
     const result = transformJson(input, mode);
 
     if (!result.ok) {
@@ -120,6 +122,7 @@ export function JsonFormatterTool({ tool }: { tool: ToolMetadata }) {
   }
 
   function validate() {
+    trackToolAction("json-formatter", "validate");
     const result = parseJson(input);
 
     if (!result.ok) {

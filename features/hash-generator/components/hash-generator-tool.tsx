@@ -1,4 +1,5 @@
 "use client";
+import { trackToolAction } from "@/lib/analytics";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -96,6 +97,7 @@ export function HashGeneratorTool({ tool }: { tool: ToolMetadata }) {
 
   async function generate() {
     if (processingRef.current) return;
+    trackToolAction("hash-generator", "generate");
     const currentRequest = ++requestId.current;
     processingRef.current = true;
     setIsProcessing(true);
