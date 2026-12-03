@@ -6,7 +6,7 @@ export const siteConfig = {
   description:
     "Fast, privacy-first developer utilities that run entirely in your browser.",
   links: {
-    github: "https://github.com",
+    github: "https://github.com/AzeeiimKhan/devutilshub",
   },
   navigation: [
     { label: "Tools", href: "/#all-tools" },

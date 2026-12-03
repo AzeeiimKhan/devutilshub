@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { categories } from "@/metadata/categories";
 import { siteConfig } from "@/metadata/site";
+import { trustPages } from "@/metadata/trust-pages";
 
 const footerGroups = [
   {
@@ -26,7 +27,7 @@ const footerGroups = [
     title: "Resources",
     links: [
       { label: "FAQ", href: "/#faq" },
-      { label: "Privacy principles", href: "/#why-devutilshub" },
+      { label: "Privacy principles", href: "/privacy" },
     ],
   },
 ] as const;
@@ -64,9 +65,9 @@ export function Footer() {
                 </ul>
               </div>
             ))}
-            <div>
+            <nav aria-label="Project and policies">
               <h2 className="text-foreground font-mono text-xs font-semibold tracking-wider uppercase">
-                Company
+                Project
               </h2>
               <ul className="mt-4 space-y-3">
                 <li>
@@ -80,13 +81,18 @@ export function Footer() {
                     <ArrowUpRight className="size-3" aria-hidden="true" />
                   </a>
                 </li>
-                <li>
-                  <span className="text-muted-foreground text-sm">
-                    About — soon
-                  </span>
-                </li>
+                {Object.values(trustPages).map((page) => (
+                  <li key={page.href}>
+                    <Link
+                      href={page.href}
+                      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded-sm text-sm transition-colors outline-none focus-visible:ring-2"
+                    >
+                      {page.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
-            </div>
+            </nav>
           </div>
         </div>
 
