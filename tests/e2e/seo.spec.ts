@@ -1,5 +1,6 @@
 import { homeTitle } from "@/metadata/seo";
 import { siteConfig } from "@/metadata/site";
+import { trustPages } from "@/metadata/trust-pages";
 import { tools } from "@/tools/registry";
 import { test, expect } from "./support/fixtures";
 
@@ -12,6 +13,11 @@ const pages = [
       title: `${tool.seoTitle ?? tool.title} — ${siteConfig.name}`,
       description: tool.description,
     })),
+  ...Object.values(trustPages).map((page) => ({
+    path: page.href,
+    title: `${page.label} — ${siteConfig.name}`,
+    description: page.description,
+  })),
 ];
 
 for (const entry of pages) {
@@ -61,7 +67,7 @@ for (const entry of pages) {
   });
 }
 
-test("sitemap contains exactly ten published, reachable production URLs", async ({
+test("sitemap contains exactly fourteen published, reachable production URLs", async ({
   request,
 }) => {
   const response = await request.get("/sitemap.xml");

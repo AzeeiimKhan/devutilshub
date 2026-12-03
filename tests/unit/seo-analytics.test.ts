@@ -17,6 +17,7 @@ import {
   pageMetadata,
 } from "@/metadata/seo";
 import { siteConfig } from "@/metadata/site";
+import { trustPages } from "@/metadata/trust-pages";
 import nextConfig from "@/next.config";
 import { tools } from "@/tools/registry";
 
@@ -28,6 +29,9 @@ test("sitemap contains exactly the published canonical pages without invented da
     { url: siteConfig.url },
     ...published.map((tool) => ({
       url: `${siteConfig.url}/tools/${tool.slug}`,
+    })),
+    ...Object.values(trustPages).map((page) => ({
+      url: `${siteConfig.url}${page.href}`,
     })),
   ]);
   assert.equal(new Set(entries.map((entry) => entry.url)).size, entries.length);
@@ -76,6 +80,7 @@ test("analytics tool allowlist stays aligned with published routes", () => {
 });
 
 for (const path of [
+  ...Object.values(trustPages).map((page) => page.href),
   "/private-secret",
   "/tools/private-jwt",
   "/tools/base64/private",
