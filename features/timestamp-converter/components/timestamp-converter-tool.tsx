@@ -66,7 +66,7 @@ const examples: Array<{
   },
   {
     id: "recent",
-    title: "Recent timestamp",
+    title: "2024 UTC example",
     description: "The first instant of 2024 in UTC.",
     unit: "seconds",
     value: "1704067200",

@@ -89,7 +89,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "What does JSON formatting do?",
         answer:
-          "Formatting parses JSON and adds consistent indentation and line breaks, making nested data easier to read without changing its values.",
+          "Formatting parses your JSON and serializes the resulting values with two-space indentation. Numeric precision and duplicate keys can affect the result; the worked examples explain these limits.",
       },
       {
         question: "Is my JSON uploaded?",
@@ -105,7 +105,7 @@ export const tools: ToolMetadata[] = [
         question:
           "What is the difference between formatting and minifying JSON?",
         answer:
-          "Formatting adds whitespace for readability. Minifying removes unnecessary whitespace to produce a smaller equivalent JSON string.",
+          "Both actions parse and serialize JSON. Formatting adds indentation; minifying omits optional formatting whitespace. Neither is a lossless text-only edit or a JSON canonicalization scheme.",
       },
     ],
   },
@@ -205,7 +205,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "What is JSON validation?",
         answer:
-          "JSON validation checks whether text follows JSON syntax, including correct quotes, commas, values, braces, and brackets.",
+          "This tool checks JSON syntax: quotes, commas, values and delimiters. It does not apply JSON Schema, required-field checks or business rules.",
       },
       {
         question: "Does validation upload my JSON?",
@@ -220,7 +220,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "What is the difference between validation and formatting?",
         answer:
-          "Validation checks syntax and explains errors. Formatting parses valid JSON and rewrites it with consistent indentation for readability.",
+          "Validation reports syntax acceptance and parsed structure. Formatting rewrites parsed values with indentation. Both share JavaScript numeric-precision and duplicate-key limitations.",
       },
     ],
   },
@@ -301,13 +301,13 @@ export const tools: ToolMetadata[] = [
       {
         title: "Arrays use indexes",
         description:
-          "V1 compares array values at the same index and does not detect moved items.",
+          "Array values are compared at the same index. Moved items are not detected.",
         example: "items[1]",
       },
       {
-        title: "Not a text diff",
+        title: "Parsed numbers can lose precision",
         description:
-          "The tool compares parsed JSON values rather than lines or characters.",
+          "Different source numbers can become equal after parsing. Exact-digit identifiers should be strings at the original data source.",
       },
     ],
     relatedTools: ["json-formatter", "json-validator", "base64", "jwt-decoder"],
@@ -315,7 +315,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "How does JSON comparison work?",
         answer:
-          "Both inputs are parsed, then their objects, arrays, and values are compared recursively. Results identify added, removed, and changed paths.",
+          "Both inputs are parsed using JavaScript JSON.parse, then their values are compared recursively. Results describe changes from original A to target B; parsing can lose numeric precision before comparison.",
       },
       {
         question: "Does formatting or whitespace affect the comparison?",
@@ -325,12 +325,12 @@ export const tools: ToolMetadata[] = [
       {
         question: "Can I compare nested JSON?",
         answer:
-          "Yes. Nested objects and arrays are compared recursively, and differences use readable paths such as user.address.city.",
+          "Nested objects and arrays are compared recursively within browser and implementation limits. Paths such as user.address.city locate differences; very deep inputs can exceed those limits.",
       },
       {
         question: "How are arrays compared?",
         answer:
-          "Arrays are compared by index in V1. The tool does not attempt to infer moved or matching items.",
+          "Arrays are compared by index. The worked insertion example shows why a shifted item may be reported as changed. Move detection and identifier-based matching are not supported.",
       },
       {
         question: "Is my JSON uploaded?",
@@ -371,7 +371,7 @@ export const tools: ToolMetadata[] = [
         id: "encode-url",
         title: "URL-like text",
         description: "Encode text containing URL punctuation.",
-        input: "https://devutilshub.com/tools?mode=fast",
+        input: "https://example.com/tools?mode=fast",
         mode: "encode",
       },
       {
@@ -414,22 +414,12 @@ export const tools: ToolMetadata[] = [
       {
         title: "Encoding, not encryption",
         description:
-          "Base64 is reversible representation and provides no confidentiality.",
-      },
-      {
-        title: "Not password protection",
-        description:
-          "Anyone can decode Base64 without a password or secret key.",
+          "Base64 is reversible and provides no confidentiality or password protection. Anyone can decode it without a password or secret key.",
       },
       {
         title: "Larger output",
         description:
-          "Base64 typically increases data size by roughly one third.",
-      },
-      {
-        title: "No key required",
-        description:
-          "Decoding uses a public character mapping, not a cryptographic key.",
+          "Padded Base64 approaches 33% overhead for larger byte sequences. Compare UTF-8 bytes, not the number of text characters; short inputs can have greater overhead.",
       },
       {
         title: "Malformed input",
@@ -440,7 +430,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "UTF-8 matters",
         description:
-          "Text must be converted to and from UTF-8 bytes to preserve Unicode.",
+          "This tool decodes standard Base64 to UTF-8 text, not arbitrary binary files. Base64URL uses a different alphabet and is not converted here.",
       },
     ],
     relatedTools: [
@@ -462,19 +452,14 @@ export const tools: ToolMetadata[] = [
           "No. Base64 is encoding, not encryption. It provides no secrecy or protection because anyone can reverse it.",
       },
       {
-        question: "Can Base64 be decoded without a key?",
-        answer:
-          "Yes. Base64 uses a public reversible mapping and never requires a secret key.",
-      },
-      {
         question: "Does Base64 work with Unicode?",
         answer:
-          "Yes. DevUtilsHub converts text through UTF-8 bytes, preserving accented characters, emoji, and non-Latin scripts.",
+          "Yes. Complete Unicode text is encoded through UTF-8 bytes. Decoding rejects bytes that are not valid UTF-8; encoding rejects incomplete Unicode surrogate characters.",
       },
       {
         question: "Does Base64 increase the size of data?",
         answer:
-          "Yes. Base64 output is generally about 33% larger than the original bytes, with small variations from padding.",
+          "For n input bytes, padded output has 4 × ceil(n / 3) characters. This approaches 33% overhead for larger inputs; the worked examples show why characters and bytes differ.",
       },
       {
         question: "Is my input uploaded?",
@@ -586,7 +571,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "Malformed sequences",
         description:
-          "Incomplete or non-hexadecimal percent sequences cannot be decoded.",
+          "Incomplete or non-hexadecimal percent sequences and invalid UTF-8 byte sequences cannot be decoded.",
         example: "abc%2G",
       },
     ],
@@ -627,7 +612,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "What happens if the input is already encoded?",
         answer:
-          "Encoding it again will encode percent signs as %25. Decode first unless double encoding is intentional.",
+          "Encoding again turns percent signs into %25. Decode removes exactly one layer and leaves literal + signs unchanged. Choose the layer deliberately rather than repeatedly decoding unfamiliar data.",
       },
       {
         question: "Is my input uploaded?",
@@ -697,7 +682,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "Three sections",
         description:
-          "A standard JWT normally contains header, payload, and signature sections separated by dots.",
+          "This decoder supports three non-empty sections: header, payload and signature. It does not decrypt five-section JWE tokens or accept empty-signature unsecured tokens.",
         example: "header.payload.signature",
       },
       {
@@ -708,7 +693,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "Encoded, not encrypted",
         description:
-          "Header and payload contents can be decoded without a password or key.",
+          "In supported three-section signed JWT-style tokens, header and payload contents can be decoded without a password or key. This does not describe encrypted JWE tokens.",
       },
       {
         title: "Decoding is not verification",
@@ -737,6 +722,7 @@ export const tools: ToolMetadata[] = [
       "base64",
       "url-encode-decode",
       "json-compare",
+      "timestamp-converter",
     ],
     faq: [
       {
@@ -752,17 +738,17 @@ export const tools: ToolMetadata[] = [
       {
         question: "Is a JWT encrypted?",
         answer:
-          "A typical signed JWT is encoded, not encrypted. Anyone holding it can decode its header and payload.",
+          "The supported three-section signed JWT-style tokens are encoded, not encrypted: anyone holding them can decode the header and payload. Encrypted five-section JWE tokens are different and cannot be decrypted here.",
       },
       {
         question: "What are the three parts of a JWT?",
         answer:
-          "They are the Base64URL-encoded header, Base64URL-encoded payload, and encoded signature, separated by dots.",
+          "For this decoder, provide non-empty Base64URL header, payload and signature sections separated by dots, without a Bearer prefix. Header and payload must decode as JSON objects; a decodable signature is not a verified signature.",
       },
       {
         question: "What do exp, iat, and nbf mean?",
         answer:
-          "exp is expiration time, iat is issued-at time, and nbf is not-before time. They are commonly Unix timestamps in seconds.",
+          "exp is expiration, iat is issued-at and nbf is not-before time. This decoder interprets finite numeric values as Unix seconds; strings remain payload values. Time status uses your device clock and is not an authentication decision.",
       },
       {
         question: "Is my JWT uploaded?",
@@ -799,7 +785,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "Random UUID v4",
         description:
-          "Version 4 UUIDs use random bits rather than timestamps or sequential values.",
+          "Illustrative pattern only: version 4 UUIDs use random bits rather than timestamps or sequential values.",
         example: "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx",
       },
       {
@@ -820,7 +806,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "Store the canonical text form",
         description:
-          "The familiar lowercase 8-4-4-4-12 representation is portable across systems.",
+          "The UUID below is illustrative only. The familiar lowercase 8-4-4-4-12 representation is portable across systems.",
         example: "550e8400-e29b-41d4-a716-446655440000",
       },
     ],
@@ -839,7 +825,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "Which UUID version does this tool generate?",
         answer:
-          "DevUtilsHub generates UUID version 4 values using the browser-native crypto.randomUUID() API.",
+          "This tool generates random UUID v4 with crypto.randomUUID() in supported secure contexts, normally HTTPS or localhost. It does not generate deterministic, namespace-based or version 7 UUIDs.",
       },
       {
         question: "Can two UUID v4 values collide?",
@@ -915,12 +901,12 @@ export const tools: ToolMetadata[] = [
       {
         title: "JavaScript Date range",
         description:
-          "Extremely distant values fall outside the range JavaScript Date can represent and are rejected.",
+          "Timestamp input must resolve to whole milliseconds within the JavaScript Date range: -8,640,000,000,000,000 to +8,640,000,000,000,000 milliseconds inclusive.",
       },
       {
         title: "Fractional seconds",
         description:
-          "A decimal seconds value represents sub-second precision; .123 means 123 milliseconds.",
+          "A decimal seconds value can retain whole milliseconds: .123 means 123 milliseconds. Fractional milliseconds are rejected after JavaScript number parsing, which can round very long input first.",
       },
     ],
     relatedTools: [
@@ -940,7 +926,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "What is the difference between seconds and milliseconds?",
         answer:
-          "A millisecond timestamp is 1,000 times the corresponding whole-second timestamp. Decimal seconds can represent the same millisecond precision.",
+          "Multiply seconds by 1,000 to obtain milliseconds. Choose the input unit explicitly. Decimal seconds can retain whole milliseconds; the calculation uses JavaScript numbers.",
       },
       {
         question: "What timezone does Unix time use?",
@@ -1052,7 +1038,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "Every byte matters",
         description:
-          "Spaces, line endings, case, and Unicode normalization affect a digest. This tool hashes the UTF-8 text exactly as entered, without trimming or normalization.",
+          "Spaces, line endings, case and Unicode representation affect a digest. The tool hashes UTF-8 text currently in the field without additional trimming or Unicode normalization; browser textareas normalize line endings.",
       },
     ],
     relatedTools: [

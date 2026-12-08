@@ -8,7 +8,7 @@ test("Timestamp: every supplied example and date field follow the selected theme
   for (const title of [
     "Current time",
     "Unix epoch",
-    "Recent timestamp",
+    "2024 UTC example",
     "Millisecond precision",
     "Before 1970",
   ]) {

@@ -26,6 +26,14 @@ export interface ToolExample {
   algorithm?: "SHA-256" | "SHA-1" | "MD5";
 }
 
+export interface ToolWorkedExample extends Pick<
+  ToolExample,
+  "id" | "title" | "description" | "input" | "secondaryInput"
+> {
+  outputLabel: string;
+  output: string;
+}
+
 export interface ToolCommonMistake {
   title: string;
   description: string;
