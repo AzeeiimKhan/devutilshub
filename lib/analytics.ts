@@ -15,6 +15,8 @@ import {
   writeStoredConsent,
 } from "./analytics-consent";
 
+import { analyticsCookieExpirations } from "./analytics-cookies";
+
 export { analyticsConsentKey } from "./analytics-consent";
 
 declare global {
@@ -100,14 +102,14 @@ function disableFlag(value: boolean) {
 }
 
 function clearAnalyticsCookies() {
-  // cookie_domain:'none' means these are host-only cookies, not other services' cookies.
-  for (const cookie of document.cookie.split(";")) {
-    const name = cookie.trim().split("=", 1)[0];
-    if (/^duh_ga(?:_|$)/.test(name)) {
-      bestEffort(() => {
-        document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax`;
-      });
-    }
+  for (const expiration of analyticsCookieExpirations(
+    document.cookie,
+    window.location.hostname,
+    id,
+  )) {
+    bestEffort(() => {
+      document.cookie = expiration;
+    });
   }
 }
 
@@ -154,12 +156,15 @@ function start() {
     ...deniedAds,
     analytics_storage: "denied",
   });
-  window.gtag("consent", "update", {
-    ...deniedAds,
-    analytics_storage: "granted",
-  });
-  window.gtag("js", new Date());
+  // The real SDK applies global defaults during js startup, before the later
+  // config command. Suppress its automatic page view and configure cookies
+  // before startup, then send only our explicit allowlisted events.
   window.gtag("set", {
+    send_page_view: false,
+    cookie_prefix: "duh",
+    cookie_domain: "none",
+    cookie_flags: "SameSite=Lax;Secure",
+    ignore_referrer: true,
     page_location: page.location,
     page_title: page.title,
     page_referrer: "",
@@ -173,6 +178,11 @@ function start() {
     campaign_term: "",
     campaign_content: "",
   });
+  window.gtag("consent", "update", {
+    ...deniedAds,
+    analytics_storage: "granted",
+  });
+  window.gtag("js", new Date());
   window.gtag("config", id, {
     send_page_view: false,
     page_location: page.location,
@@ -286,6 +296,7 @@ export function initializeAnalytics(
     }
     // Install revocation handling even if the following SDK initialization fails.
     if (consent === "granted") start();
+    else if (consent === "denied") stop();
     else bestEffort(() => disableFlag(true));
     notify();
   });

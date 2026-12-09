@@ -81,6 +81,14 @@ approved production origin and explicit HTTP localhost development are blocked.
 
 ### Consent and withdrawal
 
+The SDK js startup command can initialize its destination before a later scoped
+config command is processed. Global send_page_view:false, clean page defaults and
+cookie settings must therefore precede js startup. Scoped config also retains
+send_page_view:false; explicit application page views remain enabled. A controlled
+real-SDK test separated startup from the manual event: the old order emitted a
+startup page view plus the manual hit; pre-startup globals emitted only the manual
+hit and applied the intended secure, host-only duh cookies.
+
 The footer-level notice offers equally styled Allow and Reject buttons. Nothing
 is preselected, and no Google script or cookieless ping is sent before a grant.
 Rejecting does not limit tool access. A versioned localStorage entry remembers
@@ -96,7 +104,10 @@ remain denied. The preferences control remains available after a choice.
 
 Withdrawal immediately disables collection, sets Google's disable flag, purges
 pending commands in place, sends denied consent where possible, removes a settled
-loader node and clears this integration's host-only `duh_ga*` cookies. An in-flight
+loader node and clears application-owned `duh_ga*` cookies plus legacy `_ga`
+and the configured stream's `_ga_<stream>` cookie. Expirations use Path=/ for
+host-only and exact-current-host domain scopes; shared parent domains and other
+streams are never targeted. Saved denials also clean legacy cookies on reload. An in-flight
 loader is retained until it settles, with collection disabled, so a rapid regrant
 cannot insert a duplicate SDK. Neither
 same-tab nor cross-tab withdrawal reloads the page or clears tool state. Removing

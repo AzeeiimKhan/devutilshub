@@ -19,8 +19,14 @@ type MockTraffic = {
 // This stub tests our commands, not Google's implementation. No real Google
 // code or collection endpoint is reached; everything else external is rejected.
 const tagStub = `
+  const defaults = {};
   const consume = (args) => {
     const command = Array.from(args);
+    if (command[0] === "set") Object.assign(defaults, command[1]);
+    // Model the live SDK startup regression: scoped config arrives too late.
+    if (command[0] === "js" && defaults.send_page_view !== false && !window["ga-disable-${fixtureId}"]) {
+      fetch("${collectUrl}", { method: "POST", body: JSON.stringify(["event", "page_view", { send_to: "${fixtureId}", page_location: location.href }]) });
+    }
     if (command[0] === 'event' && !window['ga-disable-${fixtureId}']) {
       fetch('${collectUrl}', { method: 'POST', body: JSON.stringify(command) });
     }
@@ -821,4 +827,195 @@ test("consent controls remain accessible and do not overflow at 320px", async ({
         .analyze()
     ).violations,
   ).toEqual([]);
+});
+
+test("startup defaults precede SDK initialization and page views are counted once per eligible visit", async ({
+  page,
+  traffic,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Allow analytics", exact: true })
+    .click();
+  await expect.poll(() => traffic.events.length).toBe(1);
+  const commands = await page.evaluate(() =>
+    (window.dataLayer ?? []).map((entry) => Array.from(entry)),
+  );
+  const startupIndex = commands.findIndex((command) => command[0] === "js");
+  const defaultsIndex = commands.findIndex(
+    (command) =>
+      command[0] === "set" &&
+      (command[1] as Record<string, unknown>)?.send_page_view === false,
+  );
+  expect(defaultsIndex).toBeGreaterThanOrEqual(0);
+  expect(defaultsIndex).toBeLessThan(startupIndex);
+  expect(commands[defaultsIndex][1]).toMatchObject({
+    send_page_view: false,
+    cookie_prefix: "duh",
+    cookie_domain: "none",
+    cookie_flags: "SameSite=Lax;Secure",
+    page_referrer: "",
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+  const config = commands.find((command) => command[0] === "config");
+  expect(config?.[2]).toMatchObject({ send_page_view: false });
+  await page.locator('a[href="/tools/base64"]').first().click();
+  await expect.poll(() => traffic.events.length).toBe(3);
+  await page
+    .getByRole("link", { name: "DevUtilsHub home", exact: true })
+    .first()
+    .click();
+  await expect.poll(() => traffic.events.length).toBe(4);
+  expect(traffic.events.map((event) => event.name)).toEqual([
+    "page_view",
+    "page_view",
+    "tool_opened",
+    "page_view",
+  ]);
+  expect(traffic.scripts).toHaveLength(1);
+});
+
+// Fulfill this origin exclusively from the local production build. The shared
+// guard still blocks every other external request except its exact SDK mocks.
+async function serveLocalBuildAtProductionOrigin(page: Page) {
+  await page.route(siteConfig.url + "/**", async (route) => {
+    const request = route.request();
+    expect(request.method()).toBe("GET");
+    expect(request.postData()).toBeNull();
+    const url = new URL(request.url());
+    const response = await route.fetch({
+      url: "http://127.0.0.1:3100" + url.pathname + url.search,
+    });
+    await route.fulfill({ response });
+  });
+}
+
+for (const crossTab of [false, true]) {
+  test(
+    "withdrawal deletes actual domain-scoped GA cookies and legacy cookies (" +
+      (crossTab ? "cross-tab" : "same-tab") +
+      ")",
+    async ({ page, context, traffic }) => {
+      await serveLocalBuildAtProductionOrigin(page);
+      await page.goto(siteConfig.url + "/tools/json-formatter");
+      await page
+        .getByRole("button", { name: "Allow analytics", exact: true })
+        .click();
+      await createResult(page, "json-formatter");
+      await expect.poll(() => traffic.events.length).toBe(3);
+      const input = await page
+        .getByLabel("JSON input", { exact: true })
+        .inputValue();
+      const output = await page
+        .getByLabel("JSON output", { exact: true })
+        .inputValue();
+      let peer: Page | undefined;
+      if (crossTab) {
+        peer = await context.newPage();
+        await serveLocalBuildAtProductionOrigin(peer);
+        await peer.goto(siteConfig.url + "/tools/base64");
+        await expect.poll(() => traffic.events.length).toBe(5);
+      }
+      const domain = "." + new URL(siteConfig.url).hostname;
+      const cookies = [
+        "_ga",
+        "_ga_STAGE1TEST",
+        "duh_ga_STAGE1TEST",
+        "theme",
+        "_ga_OTHERSTREAM",
+      ].map((name) => ({ name, value: "synthetic", domain, path: "/" }));
+      await context.addCookies([
+        ...cookies,
+        { name: "duh_ga", value: "synthetic", url: siteConfig.url },
+      ]);
+      const before = await context.cookies();
+      for (const name of ["_ga", "_ga_STAGE1TEST", "duh_ga_STAGE1TEST"]) {
+        expect(before.find((cookie) => cookie.name === name)).toMatchObject({
+          domain,
+          path: "/",
+        });
+      }
+      const eventCount = traffic.events.length;
+      const rejectionTab = peer ?? page;
+      await rejectionTab
+        .getByRole("button", { name: "Analytics preferences", exact: true })
+        .click();
+      await rejectionTab
+        .getByRole("button", { name: "Reject analytics", exact: true })
+        .click();
+      for (const tab of [page, ...(peer ? [peer] : [])]) {
+        await expect(
+          tab.getByText("Analytics disabled.", { exact: true }),
+        ).toBeVisible();
+      }
+      const remaining = await context.cookies();
+      expect(
+        remaining.filter((cookie) =>
+          ["_ga", "_ga_STAGE1TEST", "duh_ga", "duh_ga_STAGE1TEST"].includes(
+            cookie.name,
+          ),
+        ),
+      ).toEqual([]);
+      for (const name of ["theme", "_ga_OTHERSTREAM"]) {
+        expect(remaining.find((cookie) => cookie.name === name)).toMatchObject({
+          value: "synthetic",
+          domain,
+          path: "/",
+        });
+      }
+      await expect(page.getByLabel("JSON input", { exact: true })).toHaveValue(
+        input,
+      );
+      await expect(page.getByLabel("JSON output", { exact: true })).toHaveValue(
+        output,
+      );
+      await createResult(page, "json-formatter");
+      expect(traffic.events).toHaveLength(eventCount);
+      await page
+        .getByRole("link", { name: "DevUtilsHub home", exact: true })
+        .first()
+        .click();
+      await expect(
+        page.getByText("Analytics disabled.", { exact: true }),
+      ).toBeVisible();
+      await page.reload();
+      await expect(
+        page.getByText("Analytics disabled.", { exact: true }),
+      ).toBeVisible();
+      expect(traffic.events).toHaveLength(eventCount);
+      expect(
+        (await context.cookies()).map((cookie) => cookie.name).sort(),
+      ).toEqual(["_ga_OTHERSTREAM", "theme"]);
+      await peer?.close();
+    },
+  );
+}
+
+test("saved denial removes legacy GA cookies on initialization without starting the tag", async ({
+  page,
+  context,
+  traffic,
+}) => {
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "denied"),
+    analyticsConsentKey,
+  );
+  await context.addCookies([
+    { name: "_ga", value: "synthetic", url: "http://127.0.0.1:3100" },
+    {
+      name: "_ga_STAGE1TEST",
+      value: "synthetic",
+      url: "http://127.0.0.1:3100",
+    },
+    { name: "theme", value: "dark", url: "http://127.0.0.1:3100" },
+  ]);
+  await page.goto("/");
+  await expect(
+    page.getByText("Analytics disabled.", { exact: true }),
+  ).toBeVisible();
+  expect((await context.cookies()).map((cookie) => cookie.name)).toEqual([
+    "theme",
+  ]);
+  expect(traffic).toEqual({ scripts: [], events: [] });
 });
