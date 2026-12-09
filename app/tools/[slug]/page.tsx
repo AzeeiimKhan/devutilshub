@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { Base64Tool } from "@/features/base64/components/base64-tool";
+import { JsonToolGuide } from "@/features/json-content/json-tool-guide";
+import { EncodingJwtToolGuide } from "@/features/encoding-jwt-content/encoding-jwt-tool-guide";
 import { HashGeneratorTool } from "@/features/hash-generator/components/hash-generator-tool";
 import { JsonCompareTool } from "@/features/json-compare/components/json-compare-tool";
 import { JsonFormatterTool } from "@/features/json-formatter/components/json-formatter-tool";
@@ -10,6 +12,7 @@ import { JwtDecoderTool } from "@/features/jwt-decoder/components/jwt-decoder-to
 import { TimestampConverterTool } from "@/features/timestamp-converter/components/timestamp-converter-tool";
 import { UrlEncodingTool } from "@/features/url-encoding/components/url-encoding-tool";
 import { UuidGeneratorTool } from "@/features/uuid-generator/components/uuid-generator-tool";
+import { UtilityToolGuide } from "@/features/utility-content/utility-tool-guide";
 import {
   RelatedTools,
   ToolCommonMistakes,
@@ -78,6 +81,9 @@ export default async function ToolPage({ params }: ToolPageProps) {
         {tool.slug === "hash-generator" ? (
           <HashGeneratorTool tool={tool} />
         ) : null}
+        <JsonToolGuide slug={tool.slug} />
+        <EncodingJwtToolGuide slug={tool.slug} />
+        <UtilityToolGuide slug={tool.slug} />
         <ToolCommonMistakes
           mistakes={tool.commonMistakes}
           title={
