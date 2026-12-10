@@ -36,7 +36,7 @@ export function InfoPage({
         </p>
         {updated ? (
           <p className="text-muted-foreground mt-4 text-sm">
-            Last updated: <time dateTime="2026-12-03">3 December 2026</time>
+            Last updated: <time dateTime="2026-12-10">10 December 2026</time>
           </p>
         ) : null}
       </header>

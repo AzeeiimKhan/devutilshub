@@ -3,6 +3,7 @@ import Link from "next/link";
 import { InfoPage } from "@/components/content/info-page";
 import { pageMetadata } from "@/metadata/seo";
 import { siteConfig } from "@/metadata/site";
+import { contactConfig } from "@/metadata/contact";
 import { trustPages } from "@/metadata/trust-pages";
 
 const page = trustPages.contact;
@@ -13,10 +14,12 @@ export const metadata = pageMetadata(
 );
 
 export default function ContactPage() {
+  const email = contactConfig.email.trim();
+
   return (
     <InfoPage
       page={page}
-      intro="Have a bug report or an idea for a better developer workflow? The public project repository is the available starting point for feedback."
+      intro="Share bug reports and feature requests through GitHub Issues. Current email availability is listed below; no account or contact form is required to use the tools."
       sections={[
         {
           id: "public-feedback",
@@ -26,15 +29,14 @@ export default function ContactPage() {
               <p>
                 Visit the{" "}
                 <a
-                  href={siteConfig.links.github}
+                  href={siteConfig.links.githubIssues}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  DevUtilsHub GitHub repository
+                  DevUtilsHub GitHub Issues
                 </a>{" "}
-                to view the project and use the reporting options available
-                there. GitHub is an optional external service with its own
-                account requirements and policies.
+                to report a bug or suggest a feature. GitHub is an optional
+                external service with its own account requirements and policies.
               </p>
               <p>
                 A useful bug report includes the tool name, what you expected,
@@ -53,11 +55,23 @@ export default function ContactPage() {
           id: "email-contact",
           title: "Email contact",
           content: (
-            <p>
-              A dedicated email contact channel is not currently published.
-              There is no contact form on this website. Please use the public
-              repository only when your message is suitable for public viewing.
-            </p>
+            <>
+              {email ? (
+                <p>
+                  For questions that are not suitable for a public issue, email{" "}
+                  <a href={`mailto:${email}`}>{email}</a>.
+                </p>
+              ) : (
+                <p className="text-foreground font-medium">
+                  Project email contact coming soon.
+                </p>
+              )}
+              <p>
+                There is no contact form on this website. GitHub Issues is the
+                current channel for public feedback; share only information
+                suitable for public viewing.
+              </p>
+            </>
           ),
         },
         {
@@ -72,9 +86,10 @@ export default function ContactPage() {
                 values with synthetic examples before sharing.
               </p>
               <p>
-                Do not disclose exploitable security details publicly. A
-                dedicated private reporting channel is not currently published;
-                avoid posting details that could put users or systems at risk.
+                Do not disclose exploitable security details publicly.{" "}
+                {email
+                  ? "Use the email contact above for an initial private enquiry, without including credentials or confidential tool data."
+                  : "A dedicated private reporting channel is not currently published; avoid posting details that could put users or systems at risk."}
               </p>
             </>
           ),

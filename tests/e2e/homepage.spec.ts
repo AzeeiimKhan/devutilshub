@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { categories } from "../../metadata/categories";
+import { siteConfig } from "../../metadata/site";
 import { tools } from "../../tools/registry";
 import { test, expect, open } from "./support/fixtures";
 
@@ -105,3 +106,39 @@ test("Search: title, keyword, no matches, Escape and keyboard selection", async 
   await input.press("Enter");
   await expect(page).toHaveURL("/tools/uuid-generator");
 });
+
+for (const width of [320, 1280]) {
+  test(`Homepage: ${width}px privacy wording distinguishes tool processing from website requests`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const html = await (await request.get("/")).text();
+    expect(html).toContain("Loading the website involves hosting requests.");
+    expect(html).toContain(siteConfig.tagline);
+    await open(page);
+    const hero = page.getByRole("region", {
+      name: siteConfig.tagline,
+      exact: true,
+    });
+    await expect(hero).toContainText("Tool processing stays in your browser");
+    await expect(hero).toContainText(
+      "Google Analytics runs only with your consent.",
+    );
+    await expect(page.getByRole("main")).not.toContainText(
+      "Your data stays on your device",
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBe(true);
+    await hero
+      .getByRole("link", { name: "Privacy Policy", exact: true })
+      .click();
+    await expect(page).toHaveURL("/privacy");
+    await expect(page.getByRole("main")).toContainText(
+      "Advertising, including Google AdSense, is not currently integrated.",
+    );
+  });
+}

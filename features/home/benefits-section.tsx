@@ -6,13 +6,13 @@ const benefits = [
   {
     title: "Browser-only",
     description:
-      "Processing happens locally using capabilities already in your browser.",
+      "Tool inputs and results are processed using capabilities already in your browser.",
     icon: Laptop,
   },
   {
     title: "Privacy-first",
     description:
-      "Sensitive payloads are not sent to DevUtilsHub or stored on a server.",
+      "Tool inputs are not submitted to a processing API. Website hosting and consented analytics are separate.",
     icon: ShieldCheck,
   },
   {
@@ -22,9 +22,9 @@ const benefits = [
     icon: Gauge,
   },
   {
-    title: "No unnecessary uploads",
+    title: "Local copy & download",
     description:
-      "Your work remains on your device unless you deliberately move it elsewhere.",
+      "Copying and downloading results use your device's clipboard and file storage.",
     icon: CloudOff,
   },
 ] as const;

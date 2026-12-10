@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 
 import { siteConfig } from "@/metadata/site";
+import { contactConfig } from "@/metadata/contact";
 import { trustPages } from "@/metadata/trust-pages";
 import { availableTools } from "@/tools/registry";
 import { test, expect } from "./support/fixtures";
@@ -8,6 +9,7 @@ import { test, expect } from "./support/fixtures";
 const pages = Object.values(trustPages);
 const externalLinks = new Set([
   siteConfig.links.github,
+  siteConfig.links.githubIssues,
   "https://policies.google.com/privacy",
   "https://vercel.com/legal/privacy-notice",
 ]);
@@ -55,10 +57,14 @@ for (const entry of pages) {
       );
     const documents = new Map<string, string>([[entry.href, html]]);
     for (const href of new Set(links)) {
-      expect(
-        href,
-        "No empty, placeholder, email or executable links",
-      ).not.toMatch(/^(?:$|#$|mailto:|javascript:)|example\.(?:com|org)/i);
+      expect(href, "No empty, placeholder or executable links").not.toMatch(
+        /^(?:$|#$|javascript:)|example\.(?:com|org)/i,
+      );
+      if (href.startsWith("mailto:")) {
+        expect(contactConfig.email.trim()).not.toBe("");
+        expect(href).toBe(`mailto:${contactConfig.email.trim()}`);
+        continue;
+      }
       const url = new URL(href, page.url());
       if (url.origin !== "http://127.0.0.1:3100") {
         expect(
@@ -165,26 +171,36 @@ test("About describes and links all nine tools", async ({ page }) => {
   await expect(page.getByRole("main")).toContainText("individual developer");
 });
 
-test("Contact offers the public repository without an invented email or form", async ({
+test("Contact offers GitHub Issues and only a configured real email, without a form", async ({
   page,
+  request,
 }) => {
   await page.goto("/contact");
   const main = page.getByRole("main");
   await expect(
     main.getByRole("link", {
-      name: "DevUtilsHub GitHub repository",
+      name: "DevUtilsHub GitHub Issues",
       exact: true,
     }),
-  ).toHaveAttribute("href", "https://github.com/AzeeiimKhan/devutilshub");
-  await expect(main).toContainText(
-    "A dedicated email contact channel is not currently published.",
-  );
-  await expect(
-    main.locator("form, input, textarea, a[href^='mailto:']"),
-  ).toHaveCount(0);
-  expect(await main.innerText()).not.toMatch(
-    /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
-  );
+  ).toHaveAttribute("href", siteConfig.links.githubIssues);
+  await expect(main.locator("form, input, textarea")).toHaveCount(0);
+  const email = contactConfig.email.trim();
+  if (email) {
+    await expect(
+      main.getByRole("link", { name: email, exact: true }),
+    ).toHaveAttribute("href", `mailto:${email}`);
+    await expect(main).not.toContainText("Project email contact coming soon.");
+  } else {
+    await expect(main).toContainText("Project email contact coming soon.");
+    await expect(main.locator("a[href^='mailto:']")).toHaveCount(0);
+    expect(await main.innerText()).not.toMatch(
+      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+    );
+    const html = await (await request.get("/contact")).text();
+    expect(html).toContain("Project email contact coming soon.");
+    expect(html).not.toMatch(/mailto:/i);
+  }
+  expect(await main.innerText()).not.toContain("abc@gmail.com");
   await expect(main).toContainText("not a private support channel");
 });
 
@@ -200,6 +216,7 @@ test("Privacy states processing boundaries and withdrawal limitations", async ({
     "data already received by Google",
     "Advertising, including Google AdSense, is not currently integrated.",
     "Vercel",
+    "ordinary web requests",
   ])
     await expect(main).toContainText(text);
 });

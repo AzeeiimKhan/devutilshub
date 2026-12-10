@@ -168,9 +168,8 @@ export default function TermsPage() {
                 compliance or replace advice for your own circumstances.
               </p>
               <p>
-                For general questions, see the{" "}
-                <Link href="/contact">contact page</Link>. A dedicated email
-                channel is not currently published. Learn more{" "}
+                For general questions and current contact options, see the{" "}
+                <Link href="/contact">contact page</Link>. Learn more{" "}
                 <Link href="/about">about DevUtilsHub</Link> or return to the{" "}
                 <Link href="/#all-tools">tool catalog</Link>.
               </p>

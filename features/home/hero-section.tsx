@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDown, LockKeyhole, Sparkles } from "lucide-react";
 
 import { SearchField } from "@/components/shared/search-field";
@@ -22,11 +23,10 @@ export function HeroSection() {
             id="hero-title"
             className="text-foreground text-4xl font-semibold tracking-[-0.045em] text-balance sm:text-5xl lg:text-6xl lg:leading-[1.08]"
           >
-            Developer tools that never leave your browser.
+            {siteConfig.tagline}
           </h1>
           <p className="text-muted-foreground mx-auto mt-6 max-w-2xl text-base leading-7 text-pretty sm:text-lg sm:leading-8">
-            {siteConfig.description} No uploads, no accounts, and no waiting on
-            a remote server.
+            {siteConfig.description} No tool-input uploads or accounts required.
           </p>
 
           <div className="mx-auto mt-9 max-w-2xl">
@@ -42,15 +42,26 @@ export function HeroSection() {
             </Button>
             <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
               <LockKeyhole className="text-primary size-4" aria-hidden="true" />
-              Your data stays on your device
+              Tool processing stays in your browser
             </span>
           </div>
+          <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-sm leading-6">
+            Loading the website involves hosting requests. Google Analytics runs
+            only with your consent. Read the{" "}
+            <Link
+              href="/privacy"
+              className="text-primary focus-visible:ring-ring rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2"
+            >
+              Privacy Policy
+            </Link>{" "}
+            for these processing boundaries.
+          </p>
         </div>
 
         <div className="divide-border border-border bg-card/50 mx-auto mt-16 grid max-w-3xl grid-cols-1 divide-y rounded-xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[
-            ["0", "required uploads"],
-            ["100%", "browser-based"],
+            ["0", "tool-input uploads"],
+            ["100%", "local tool processing"],
             [String(availableTools.length), "available tools"],
           ].map(([value, label]) => (
             <div key={label} className="px-5 py-4 text-center">

@@ -102,6 +102,20 @@ test("Timestamp workspace reproduces each published timestamp input and precisio
     name: "Tool workspace",
     exact: true,
   });
+  const precisionFaq = page
+    .getByRole("main")
+    .locator("details")
+    .filter({
+      has: page.getByText("How accurate are timestamps?", { exact: true }),
+    });
+  await precisionFaq.locator("summary").click();
+  await expect(precisionFaq).toContainText(
+    "numeric parsing can round overly precise decimal input before the precision check",
+  );
+  await expect(precisionFaq).toContainText(
+    "does not guarantee every original digit was preserved",
+  );
+  await expect(precisionFaq).toContainText("device clock");
   for (const example of timestampExamples) {
     if (example.mode !== "timestamp") continue;
     await click(page, example.unit);

@@ -5,9 +5,9 @@ import { availableTools } from "@/tools/registry";
 
 const questions = [
   {
-    question: "Does DevUtilsHub upload my data?",
+    question: "Are my tool inputs uploaded?",
     answer:
-      "No. Tool input is processed locally in your browser and is not uploaded to a server.",
+      "Tool inputs and results are processed locally, not submitted to a processing API. Loading the website still involves hosting requests, and Google Analytics can run after consent. The Privacy Policy explains these separate activities.",
   },
   {
     question: "Do I need an account?",

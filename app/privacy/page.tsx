@@ -3,6 +3,7 @@ import Link from "next/link";
 import { InfoPage } from "@/components/content/info-page";
 import { pageMetadata } from "@/metadata/seo";
 import { siteConfig } from "@/metadata/site";
+import { contactConfig } from "@/metadata/contact";
 import { trustPages } from "@/metadata/trust-pages";
 
 const page = trustPages.privacy;
@@ -245,11 +246,12 @@ export default function PrivacyPage() {
           content: (
             <>
               <p>
-                A dedicated email contact channel is not currently published.
-                The <Link href="/contact">contact page</Link> explains the
-                available public GitHub channel. It is suitable for general,
-                non-sensitive privacy questions, not for posting personal
-                information, credentials or confidential requests.
+                {contactConfig.email.trim()
+                  ? "The contact page lists the project email for private questions about privacy and GitHub Issues for public feedback."
+                  : "Project email contact coming soon. The contact page lists GitHub Issues for general, non-sensitive questions."}{" "}
+                See the <Link href="/contact">contact page</Link> for current
+                options. Do not post personal information, credentials or
+                confidential requests in public issues.
               </p>
               <p>
                 For questions about information held by a third-party service,

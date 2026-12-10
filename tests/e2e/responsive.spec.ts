@@ -38,7 +38,7 @@ for (const tool of tools) {
 }
 
 const routes = [
-  { slug: undefined, title: "Developer tools that never leave your browser." },
+  { slug: undefined, title: "Developer tools with browser-local processing." },
   ...tools,
 ];
 

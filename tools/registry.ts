@@ -951,7 +951,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "How accurate are timestamps?",
         answer:
-          "This tool preserves millisecond precision supported by JavaScript Date. Its current-time action is only as accurate as your device clock.",
+          "JavaScript Date represents whole milliseconds, but numeric parsing can round overly precise decimal input before the precision check. A successful conversion does not guarantee every original digit was preserved. The current-time action also depends on your device clock.",
       },
     ],
   },
