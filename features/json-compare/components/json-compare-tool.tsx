@@ -143,7 +143,11 @@ function InputValidation({
               : "border-error/30 bg-error/8 text-error"
           }
         >
-          {result.ok ? "Valid" : "Invalid"}
+          {result.ok
+            ? "Valid"
+            : result.error.kind
+              ? "Not processed"
+              : "Invalid"}
         </Badge>
       </div>
       <p className="text-muted-foreground mt-3 text-sm leading-6">
@@ -239,11 +243,16 @@ function ComparisonResult({ result }: { result: JsonComparisonResult }) {
             id="comparison-result-title"
             className="text-foreground text-xl font-semibold"
           >
-            Fix invalid JSON before comparing
+            {result.error ||
+            (!result.inputA.ok && result.inputA.error.kind) ||
+            (!result.inputB.ok && result.inputB.error.kind)
+              ? "JSON could not be compared"
+              : "Fix invalid JSON before comparing"}
           </h2>
         </div>
         <p className="text-muted-foreground mt-2 text-sm leading-6">
-          Both documents must be valid. Your inputs have been left unchanged.
+          {result.error?.message ??
+            "Both documents must be valid and within processing limits. Your inputs have been left unchanged."}
         </p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <InputValidation label="JSON A" result={result.inputA} />

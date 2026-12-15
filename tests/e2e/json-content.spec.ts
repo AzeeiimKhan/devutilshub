@@ -20,9 +20,7 @@ for (const slug of jsonSlugs) {
     ).toBeVisible();
     await expect(
       page.getByRole("region", { name: "Browser and nesting limits" }),
-    ).toContainText(
-      "No maximum supported input size or nesting depth is guaranteed",
-    );
+    ).toContainText("1,000 nested arrays or objects");
     for (const example of guide.examples) {
       const card = page.getByRole("article", {
         name: example.title,

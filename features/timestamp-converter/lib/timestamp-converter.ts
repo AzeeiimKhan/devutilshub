@@ -26,35 +26,54 @@ export function timestampToDate(
     return { ok: false, error: "Enter a Unix timestamp to convert." };
   }
 
-  const timestamp = Number(trimmed);
-  if (!NUMERIC_TIMESTAMP_PATTERN.test(trimmed) || !Number.isFinite(timestamp)) {
+  if (!NUMERIC_TIMESTAMP_PATTERN.test(trimmed)) {
     return {
       ok: false,
       error: "Enter a finite numeric timestamp, then choose its unit.",
     };
   }
 
-  // Shift the decimal exponent before parsing to avoid a second rounding step
-  // (for example, Number("1.001") * 1000 is 1000.9999999999999).
-  const [coefficient, exponent = "0"] = trimmed.split(/e/i);
-  const milliseconds =
-    unit === "seconds"
-      ? Number(`${coefficient}e${Number(exponent) + 3}`)
-      : timestamp;
-  if (!Number.isFinite(milliseconds)) {
-    return {
-      ok: false,
-      error:
-        "This timestamp is outside the range supported by JavaScript Date.",
-    };
-  }
-
-  if (!Number.isInteger(milliseconds)) {
-    return {
-      ok: false,
-      error:
-        "This value is more precise than one millisecond, which JavaScript Date cannot preserve.",
-    };
+  // Validate exact decimal digits before Number can round or underflow them.
+  const [coefficient, exponent = "0"] = trimmed
+    .replace(/^[+-]/, "")
+    .split(/e/i);
+  const fractionDigits = coefficient.includes(".")
+    ? coefficient.length - coefficient.indexOf(".") - 1
+    : 0;
+  const digits = coefficient.replace(".", "").replace(/^0+/, "");
+  let milliseconds = 0;
+  if (digits) {
+    const significant = digits.replace(/0+$/, "");
+    const shift =
+      Number(exponent) +
+      (unit === "seconds" ? 3 : 0) -
+      fractionDigits +
+      digits.length -
+      significant.length;
+    if (shift < 0) {
+      return {
+        ok: false,
+        error:
+          "This value is more precise than one millisecond, which JavaScript Date cannot preserve.",
+      };
+    }
+    // Check length before allocating padding, including enormous exponents.
+    if (!Number.isFinite(shift) || significant.length + shift > 16) {
+      return {
+        ok: false,
+        error:
+          "This timestamp is outside the range supported by JavaScript Date.",
+      };
+    }
+    const magnitude = significant + "0".repeat(shift);
+    if (magnitude.length === 16 && magnitude > "8640000000000000") {
+      return {
+        ok: false,
+        error:
+          "This timestamp is outside the range supported by JavaScript Date.",
+      };
+    }
+    milliseconds = Number(magnitude) * (trimmed.startsWith("-") ? -1 : 1);
   }
 
   const date = new Date(milliseconds);

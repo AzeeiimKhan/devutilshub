@@ -1,3 +1,4 @@
+import { MAX_JSON_PROCESSING_DEPTH } from "@/features/json-formatter/lib/json-processing";
 import { Card } from "@/components/ui/card";
 import { ToolWorkedExamples } from "@/features/tool-engine/components/tool-examples";
 import { getJsonGuide } from "./content";
@@ -53,12 +54,15 @@ export function JsonToolGuide({ slug }: { slug: string }) {
           Browser and nesting limits
         </h2>
         <p className="text-muted-foreground mt-3 max-w-3xl text-sm leading-7">
-          No maximum supported input size or nesting depth is guaranteed. Large
-          or very deeply nested JSON can exceed browser memory, call-stack or
-          implementation limits and fail before an output is shown. Successful
-          syntax parsing does not guarantee that a preview or comparison can
-          finish. Keep a copy of your source and use smaller, representative
-          documents when possible.
+          Formatting, minifying, validation previews and comparison support up
+          to {MAX_JSON_PROCESSING_DEPTH.toLocaleString("en-US")} nested arrays
+          or objects along any root-to-leaf path. A primitive root has depth 0;
+          each array or object adds one level. Deeper documents show a
+          processing-limit message, not a syntax verdict. The Formatter&#39;s
+          Validate action checks syntax only. No maximum input size is
+          guaranteed: large documents can still exceed browser memory or other
+          implementation limits. Keep a copy of your source and use smaller,
+          representative documents when possible.
         </p>
       </section>
     </>

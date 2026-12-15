@@ -1,5 +1,6 @@
 import {
-  parseJson,
+  parseJsonForProcessing,
+  jsonProcessingError,
   type JsonErrorDetails,
 } from "@/features/json-formatter/lib/json-processing";
 
@@ -74,13 +75,17 @@ function structureOf(value: unknown): JsonStructure {
 }
 
 export function validateJson(input: string): JsonValidationResult {
-  const parsed = parseJson(input);
+  const parsed = parseJsonForProcessing(input);
 
   if (!parsed.ok) return parsed;
 
-  return {
-    ok: true,
-    preview: JSON.stringify(parsed.value, null, 2),
-    structure: structureOf(parsed.value),
-  };
+  try {
+    return {
+      ok: true,
+      preview: JSON.stringify(parsed.value, null, 2),
+      structure: structureOf(parsed.value),
+    };
+  } catch {
+    return { ok: false, error: jsonProcessingError() };
+  }
 }

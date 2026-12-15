@@ -83,15 +83,16 @@ export const timestampExamples: TimestampExample[] = [
   },
   {
     id: "number-rounding",
-    title: "Number rounding can precede the precision check",
+    title: "Extra fractional-millisecond digits are rejected",
     description:
-      "This input contains fractional milliseconds, but JavaScript number conversion rounds it before the integer-millisecond check. The result does not preserve every original digit.",
+      "The original decimal digits are checked before numeric conversion. This input requires fractional milliseconds and is rejected rather than silently rounded.",
     input: "1704067200.1230001",
     mode: "timestamp",
     unit: "seconds",
-    outcome: "success",
-    outputLabel: "Observed parsed ISO 8601 (UTC)",
-    output: "2024-01-01T00:00:00.123Z",
+    outcome: "error",
+    outputLabel: "Conversion error",
+    output:
+      "This value is more precise than one millisecond, which JavaScript Date cannot preserve.",
   },
   {
     id: "utc-date",
@@ -268,7 +269,7 @@ export const utilityGuides: Record<UtilitySlug, Guide> = {
       {
         title: "Seconds, milliseconds and ISO precision",
         description:
-          "One second is 1,000 milliseconds. The precision check rejects a converted number with fractional milliseconds. JavaScript number parsing can round very long numeric inputs before that check, so acceptance does not prove the original digits were preserved. ISO 8601 (UTC) output retains three fractional-second digits, including .000; the shorter UTC row omits the fraction.",
+          "One second is 1,000 milliseconds. The original decimal or scientific-notation digits are checked before numeric conversion: values requiring fractional milliseconds are rejected instead of rounded. Trailing zero digits are accepted when the value is still a whole number of milliseconds. ISO 8601 (UTC) output retains three fractional-second digits, including .000; the shorter UTC row omits the fraction.",
       },
       {
         title: "Local means this browser's timezone",

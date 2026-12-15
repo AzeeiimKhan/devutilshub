@@ -1,5 +1,7 @@
 import {
-  parseJson,
+  parseJsonForProcessing,
+  jsonProcessingError,
+  type JsonErrorDetails,
   type JsonParseResult,
 } from "@/features/json-formatter/lib/json-processing";
 
@@ -29,6 +31,7 @@ export type JsonComparisonResult =
       ok: false;
       inputA: JsonParseResult;
       inputB: JsonParseResult;
+      error?: JsonErrorDetails;
     }
   | {
       ok: true;
@@ -144,20 +147,30 @@ export function compareJson(
   inputA: string,
   inputB: string,
 ): JsonComparisonResult {
-  const parsedA = parseJson(inputA);
-  const parsedB = parseJson(inputB);
+  const parsedA = parseJsonForProcessing(inputA);
+  const parsedB = parseJsonForProcessing(inputB);
 
   if (!parsedA.ok || !parsedB.ok) {
     return { ok: false, inputA: parsedA, inputB: parsedB };
   }
 
   const differences: JsonDifference[] = [];
-  const unchanged = compareValues(
-    parsedA.value as JsonValue,
-    parsedB.value as JsonValue,
-    "",
-    differences,
-  );
+  let unchanged: number;
+  try {
+    unchanged = compareValues(
+      parsedA.value as JsonValue,
+      parsedB.value as JsonValue,
+      "",
+      differences,
+    );
+  } catch {
+    return {
+      ok: false,
+      inputA: parsedA,
+      inputB: parsedB,
+      error: jsonProcessingError(),
+    };
+  }
   const added = differences.filter((item) => item.kind === "added").length;
   const removed = differences.filter((item) => item.kind === "removed").length;
   const changed = differences.filter((item) => item.kind === "changed").length;
@@ -181,13 +194,14 @@ function displayValue(value: JsonValue) {
 
 export function comparisonAsText(result: JsonComparisonResult) {
   if (!result.ok) {
+    if (result.error) return result.error.message;
     return [
       result.inputA.ok
         ? "JSON A: VALID"
-        : `JSON A: INVALID\n${result.inputA.error.message}`,
+        : `JSON A: ${result.inputA.error.kind ? "NOT PROCESSED" : "INVALID"}\n${result.inputA.error.message}`,
       result.inputB.ok
         ? "JSON B: VALID"
-        : `JSON B: INVALID\n${result.inputB.error.message}`,
+        : `JSON B: ${result.inputB.error.kind ? "NOT PROCESSED" : "INVALID"}\n${result.inputB.error.message}`,
     ].join("\n\n");
   }
 

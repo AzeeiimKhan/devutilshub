@@ -15,3 +15,7 @@ This batch only discloses browser/implementation limits. It does not add input c
 ## Validation
 
 Run format:check, lint, typecheck, test:unit, build, test:e2e:built, test:e2e:analytics and git diff --check. The analytics runner restores a normal production build after its synthetic-ID tests. Reports and logs must remain outside committed source.
+
+## AdSense Batch 2 follow-up
+
+The historical limitations described above were reproduced and addressed in the separate technical-reliability batch. JSON processing now checks an application limit of 1,000 container levels and reports recoverable errors. Timestamp conversion checks exact decimal input before numeric conversion, rejecting fractional milliseconds rather than silently rounding. The timestamp worked example and FAQ now reflect that behavior. See TECHNICAL_RELIABILITY.md for scope, evidence and remaining limits.

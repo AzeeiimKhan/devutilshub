@@ -82,7 +82,7 @@ function ValidationResult({ result }: { result: JsonValidationResult }) {
           <div className="flex items-center gap-3">
             <CircleAlert className="text-error size-5" aria-hidden="true" />
             <p className="text-error font-mono text-xs font-semibold tracking-[0.12em]">
-              INVALID JSON
+              {result.error.kind ? "JSON NOT PROCESSED" : "INVALID JSON"}
             </p>
           </div>
           <p className="text-foreground mt-4 text-sm leading-6">
@@ -104,7 +104,9 @@ function ValidationResult({ result }: { result: JsonValidationResult }) {
             </dl>
           ) : (
             <p className="text-muted-foreground mt-4 text-xs leading-5">
-              The browser did not provide a reliable error location.
+              {result.error.kind
+                ? "This is a processing limit, not a JSON syntax verdict."
+                : "The browser did not provide a reliable error location."}
             </p>
           )}
         </div>

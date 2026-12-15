@@ -110,10 +110,10 @@ test("Timestamp workspace reproduces each published timestamp input and precisio
     });
   await precisionFaq.locator("summary").click();
   await expect(precisionFaq).toContainText(
-    "numeric parsing can round overly precise decimal input before the precision check",
+    "checks the original decimal digits before numeric conversion",
   );
   await expect(precisionFaq).toContainText(
-    "does not guarantee every original digit was preserved",
+    "rejects values requiring fractional milliseconds instead of rounding them",
   );
   await expect(precisionFaq).toContainText("device clock");
   for (const example of timestampExamples) {

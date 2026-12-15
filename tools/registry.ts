@@ -906,7 +906,7 @@ export const tools: ToolMetadata[] = [
       {
         title: "Fractional seconds",
         description:
-          "A decimal seconds value can retain whole milliseconds: .123 means 123 milliseconds. Fractional milliseconds are rejected after JavaScript number parsing, which can round very long input first.",
+          "A decimal seconds value can retain whole milliseconds: .123 means 123 milliseconds. Fractional milliseconds are rejected from the original decimal digits before numeric conversion; extra trailing zeros are allowed.",
       },
     ],
     relatedTools: [
@@ -951,7 +951,7 @@ export const tools: ToolMetadata[] = [
       {
         question: "How accurate are timestamps?",
         answer:
-          "JavaScript Date represents whole milliseconds, but numeric parsing can round overly precise decimal input before the precision check. A successful conversion does not guarantee every original digit was preserved. The current-time action also depends on your device clock.",
+          "JavaScript Date represents whole milliseconds. The converter checks the original decimal digits before numeric conversion and rejects values requiring fractional milliseconds instead of rounding them. Dates must be within the supported Date range. The current-time action depends on your device clock.",
       },
     ],
   },
